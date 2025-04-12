@@ -65,7 +65,7 @@ export function LoanCalculatorForm() {
   function onSubmit(values: FormValues) {
     submitMutation.mutate(values);
 
-    console.log(submitMutation.data);
+    console.log(submitMutation);
   }
 
   return (
