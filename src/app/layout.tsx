@@ -27,7 +27,9 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <main className="flex flex-col min-h-screen w-full">{children}</main>
+        <main className="bg-background text-foreground flex flex-col min-h-screen w-full">
+          {children}
+        </main>
       </body>
     </html>
   );
