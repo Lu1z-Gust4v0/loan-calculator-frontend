@@ -21,11 +21,13 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useMutation } from "@tanstack/react-query";
+import { simulationService } from "@/service/simulation/simulation.service";
 
-const periodType = ["MONTHLY", "YEARLY"] as const;
-type PeriodType = (typeof periodType)[number];
+const termType = ["MONTHLY", "YEARLY"] as const;
+type TermType = (typeof termType)[number];
 
-const mapPeriodTypeLabel: Record<PeriodType, string> = {
+const mapTermTypeLabel: Record<TermType, string> = {
   MONTHLY: "Monthly",
   YEARLY: "Yearly",
 };
@@ -37,10 +39,8 @@ const formSchema = z.object({
   interest: z.coerce
     .number()
     .gt(0, { message: "Interest must be greater than zero" }),
-  timePeriod: z.coerce
-    .number()
-    .gte(1, { message: "time period must be greater than one" }),
-  periodType: z.enum(periodType),
+  term: z.coerce.number().gte(1, { message: "Term must be greater than one" }),
+  termType: z.enum(termType),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -51,15 +51,21 @@ export function LoanCalculatorForm() {
     defaultValues: {
       principal: 10000,
       interest: 6,
-      timePeriod: 12,
-      periodType: "MONTHLY",
+      term: 12,
+      termType: "MONTHLY",
     },
   });
 
-  const currentPeriodType = form.watch("periodType");
+  const currentTermType = form.watch("termType");
+
+  const submitMutation = useMutation({
+    mutationFn: simulationService.calculateLoanAmortization,
+  });
 
   function onSubmit(values: FormValues) {
-    console.log(values);
+    submitMutation.mutate(values);
+
+    console.log(submitMutation.data);
   }
 
   return (
@@ -86,18 +92,16 @@ export function LoanCalculatorForm() {
 
             <FormField
               control={form.control}
-              name="timePeriod"
+              name="term"
               render={({ field }) => (
                 <FormItem className="w-full">
-                  <FormLabel>Time Period</FormLabel>
+                  <FormLabel>Term</FormLabel>
                   <FormControl>
                     <Input type="number" {...field} />
                   </FormControl>
                   <FormDescription>
-                    The time period of the loan
-                    {currentPeriodType === "MONTHLY"
-                      ? " in months"
-                      : " in years"}
+                    The loan term
+                    {currentTermType === "MONTHLY" ? " in months" : " in years"}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -110,7 +114,7 @@ export function LoanCalculatorForm() {
               render={({ field }) => (
                 <FormItem className="w-full">
                   <FormLabel>
-                    Interest Rate ({mapPeriodTypeLabel[currentPeriodType]})
+                    Interest Rate ({mapTermTypeLabel[currentTermType]})
                   </FormLabel>
                   <FormControl>
                     <Input type="number" placeholder="%" {...field} />
@@ -122,7 +126,7 @@ export function LoanCalculatorForm() {
 
             <FormField
               control={form.control}
-              name="periodType"
+              name="termType"
               render={({ field }) => (
                 <FormItem className="w-full">
                   <FormLabel>Period Type</FormLabel>
@@ -137,10 +141,10 @@ export function LoanCalculatorForm() {
                     </FormControl>
                     <SelectContent>
                       <SelectItem value="MONTHLY">
-                        {mapPeriodTypeLabel["MONTHLY"]}
+                        {mapTermTypeLabel["MONTHLY"]}
                       </SelectItem>
                       <SelectItem value="YEARLY">
-                        {mapPeriodTypeLabel["YEARLY"]}
+                        {mapTermTypeLabel["YEARLY"]}
                       </SelectItem>
                     </SelectContent>
                   </Select>
@@ -149,7 +153,7 @@ export function LoanCalculatorForm() {
               )}
             />
 
-            <Button type="submit" className="w-full">
+            <Button type="submit" className="w-full hover:cursor-pointer">
               Calculate
             </Button>
           </section>
