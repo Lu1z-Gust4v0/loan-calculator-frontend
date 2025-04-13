@@ -2,13 +2,13 @@ export type PostCalculateLoanAmortizationResponse = {
   simulation: Simulation;
 };
 
-type Simulation = {
+export type Simulation = {
   totalPaymentAmount: number;
   totalInterestAmount: number;
   installments: Installment[];
 };
 
-type Installment = {
+export type Installment = {
   index: number;
   paymentAmount: number;
   interestAmount: number;

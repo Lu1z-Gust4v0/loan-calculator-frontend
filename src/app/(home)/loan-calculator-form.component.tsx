@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { useMutation } from "@tanstack/react-query";
 import { simulationService } from "@/service/simulation/simulation.service";
 import { termType, mapTermTypeLabel } from "@/models/simulation/term-type.type";
+import { Simulation } from "@/service/simulation/responses/post-calculate-loan-amortization.response";
 
 const formSchema = z.object({
   principal: z.coerce
@@ -38,7 +39,13 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
-export function LoanCalculatorForm() {
+type LoanCalculatorFormProps = {
+  onSimulation: (simulation: Simulation) => void;
+};
+
+export function LoanCalculatorForm({
+  onSimulation,
+}: Readonly<LoanCalculatorFormProps>) {
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -58,7 +65,9 @@ export function LoanCalculatorForm() {
   function onSubmit(values: FormValues) {
     submitMutation.mutate(values);
 
-    console.log(submitMutation.data);
+    if (!submitMutation.isSuccess) return;
+
+    onSimulation(submitMutation.data.simulation);
   }
 
   return (
