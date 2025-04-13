@@ -4,6 +4,7 @@ export type PostCalculateLoanAmortizationResponse = {
 
 type Simulation = {
   totalPaymentAmount: number;
+  totalInterestAmount: number;
   installments: Installment[];
 };
 

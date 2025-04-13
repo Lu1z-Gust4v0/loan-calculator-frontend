@@ -1,6 +1,8 @@
+import { TermType } from "@/models/simulation/term-type.type";
+
 export type PostCalculateLoanAmortizationRequest = {
   principal: number;
   term: number;
-  interest: number;
-  termType: "MONTHLY" | "YEARLY";
+  interestRate: number;
+  termType: TermType;
 };

@@ -23,20 +23,13 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useMutation } from "@tanstack/react-query";
 import { simulationService } from "@/service/simulation/simulation.service";
-
-const termType = ["MONTHLY", "YEARLY"] as const;
-type TermType = (typeof termType)[number];
-
-const mapTermTypeLabel: Record<TermType, string> = {
-  MONTHLY: "Monthly",
-  YEARLY: "Yearly",
-};
+import { termType, mapTermTypeLabel } from "@/models/simulation/term-type.type";
 
 const formSchema = z.object({
   principal: z.coerce
     .number()
     .gt(0, { message: "Principal must be greater than zero" }),
-  interest: z.coerce
+  interestRate: z.coerce
     .number()
     .gt(0, { message: "Interest must be greater than zero" }),
   term: z.coerce.number().gte(1, { message: "Term must be greater than one" }),
@@ -50,7 +43,7 @@ export function LoanCalculatorForm() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       principal: 10000,
-      interest: 6,
+      interestRate: 6,
       term: 12,
       termType: "MONTHLY",
     },
@@ -65,7 +58,7 @@ export function LoanCalculatorForm() {
   function onSubmit(values: FormValues) {
     submitMutation.mutate(values);
 
-    console.log(submitMutation);
+    console.log(submitMutation.data);
   }
 
   return (
@@ -110,7 +103,7 @@ export function LoanCalculatorForm() {
 
             <FormField
               control={form.control}
-              name="interest"
+              name="interestRate"
               render={({ field }) => (
                 <FormItem className="w-full">
                   <FormLabel>
