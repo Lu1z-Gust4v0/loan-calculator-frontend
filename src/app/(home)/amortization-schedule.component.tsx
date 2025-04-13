@@ -11,7 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import AmortizationScheduleCharts from "./amortization-schedule-charts.component";
+import AmortizationScheduleCharts from "./_charts/amortization-schedule-charts.component";
 
 type AmortizationScheduleProps = {
   simulation: Simulation;
