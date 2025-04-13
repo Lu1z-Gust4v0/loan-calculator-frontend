@@ -29,6 +29,8 @@ export const useWindowSize = () => {
   useEffect(() => {
     window.addEventListener("resize", onResize);
 
+    onResize();
+
     return () => {
       window.removeEventListener("resize", onResize);
     };
