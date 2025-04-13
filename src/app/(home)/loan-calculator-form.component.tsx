@@ -21,10 +21,11 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { useMutation } from "@tanstack/react-query";
-import { simulationService } from "@/service/simulation/simulation.service";
+import { UseMutationResult } from "@tanstack/react-query";
 import { termType, mapTermTypeLabel } from "@/models/simulation/term-type.type";
-import { Simulation } from "@/service/simulation/responses/post-calculate-loan-amortization.response";
+import { PostCalculateLoanAmortizationResponse } from "@/service/simulation/responses/post-calculate-loan-amortization.response";
+import { Loader2 } from "lucide-react";
+import { PostCalculateLoanAmortizationRequest } from "@/service/simulation/requests/post-calculate-loan-amortization.request";
 
 const formSchema = z.object({
   principal: z.coerce
@@ -40,11 +41,16 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 type LoanCalculatorFormProps = {
-  onSimulation: (simulation: Simulation) => void;
+  submitMutation: UseMutationResult<
+    PostCalculateLoanAmortizationResponse,
+    Error,
+    PostCalculateLoanAmortizationRequest,
+    unknown
+  >;
 };
 
 export function LoanCalculatorForm({
-  onSimulation,
+  submitMutation,
 }: Readonly<LoanCalculatorFormProps>) {
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -58,16 +64,8 @@ export function LoanCalculatorForm({
 
   const currentTermType = form.watch("termType");
 
-  const submitMutation = useMutation({
-    mutationFn: simulationService.calculateLoanAmortization,
-  });
-
   function onSubmit(values: FormValues) {
     submitMutation.mutate(values);
-
-    if (!submitMutation.isSuccess) return;
-
-    onSimulation(submitMutation.data.simulation);
   }
 
   return (
@@ -155,8 +153,13 @@ export function LoanCalculatorForm({
               )}
             />
 
-            <Button type="submit" className="w-full hover:cursor-pointer">
-              Calculate
+            <Button
+              type="submit"
+              className="w-full hover:cursor-pointer"
+              disabled={submitMutation.isPending}
+            >
+              <span>Calculate</span>
+              {submitMutation.isPending && <Loader2 className="animate-spin" />}
             </Button>
           </section>
         </form>
