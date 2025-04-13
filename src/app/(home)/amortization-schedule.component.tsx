@@ -11,19 +11,21 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import AmortizationScheduleCharts from "./amortization-schedule-charts.component";
 
 type AmortizationScheduleProps = {
   simulation: Simulation;
 };
 
-const formatMoney = (value: number) =>
+export const formatMoney = (value: number) =>
   value.toLocaleString("en-US", { style: "currency", currency: "USD" });
 
 const AmortizationSchedule: React.FC<AmortizationScheduleProps> = ({
   simulation,
 }) => {
   return (
-    <CardContent>
+    <CardContent className="space-y-4">
+      <AmortizationScheduleCharts simulation={simulation} />
       <Table>
         <TableHeader className="bg-primary">
           <TableRow className="hover:bg-primary/90">
