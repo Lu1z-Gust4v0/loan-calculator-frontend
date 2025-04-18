@@ -22,7 +22,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { UseMutationResult } from "@tanstack/react-query";
-import { termType, mapTermTypeLabel } from "@/models/simulation/term-type.type";
+import { loanTypeList, mapLoanTypeLabel } from "@/models/simulation/loan.type";
 import { PostCalculateLoanAmortizationResponse } from "@/service/simulation/responses/post-calculate-loan-amortization.response";
 import { Loader2 } from "lucide-react";
 import { PostCalculateLoanAmortizationRequest } from "@/service/simulation/requests/post-calculate-loan-amortization.request";
@@ -31,11 +31,13 @@ const formSchema = z.object({
   principal: z.coerce
     .number()
     .gt(0, { message: "Principal must be greater than zero" }),
-  interestRate: z.coerce
+  yearlyInterestRate: z.coerce
     .number()
     .gt(0, { message: "Interest must be greater than zero" }),
-  term: z.coerce.number().gte(1, { message: "Term must be greater than one" }),
-  termType: z.enum(termType),
+  termInMonths: z.coerce
+    .number()
+    .gte(1, { message: "Term must be greater than one" }),
+  loanType: z.enum(loanTypeList),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -56,13 +58,11 @@ export function LoanCalculatorForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
       principal: 10000,
-      interestRate: 6,
-      term: 12,
-      termType: "MONTHLY",
+      yearlyInterestRate: 6,
+      termInMonths: 12,
+      loanType: "PRICE",
     },
   });
-
-  const currentTermType = form.watch("termType");
 
   function onSubmit(values: FormValues) {
     submitMutation.mutate(values);
@@ -92,17 +92,14 @@ export function LoanCalculatorForm({
 
             <FormField
               control={form.control}
-              name="term"
+              name="termInMonths"
               render={({ field }) => (
                 <FormItem className="w-full">
                   <FormLabel>Term</FormLabel>
                   <FormControl>
                     <Input type="number" {...field} />
                   </FormControl>
-                  <FormDescription>
-                    The loan term
-                    {currentTermType === "MONTHLY" ? " in months" : " in years"}
-                  </FormDescription>
+                  <FormDescription>The loan term in months</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -110,12 +107,10 @@ export function LoanCalculatorForm({
 
             <FormField
               control={form.control}
-              name="interestRate"
+              name="yearlyInterestRate"
               render={({ field }) => (
                 <FormItem className="w-full">
-                  <FormLabel>
-                    Interest Rate ({mapTermTypeLabel[currentTermType]})
-                  </FormLabel>
+                  <FormLabel>Yearly Interest Rate</FormLabel>
                   <FormControl>
                     <Input type="number" placeholder="%" {...field} />
                   </FormControl>
@@ -126,26 +121,25 @@ export function LoanCalculatorForm({
 
             <FormField
               control={form.control}
-              name="termType"
+              name="loanType"
               render={({ field }) => (
                 <FormItem className="w-full">
-                  <FormLabel>Period Type</FormLabel>
+                  <FormLabel>Loan Type</FormLabel>
                   <Select
                     onValueChange={field.onChange}
                     defaultValue={field.value}
                   >
                     <FormControl>
                       <SelectTrigger className="w-[180px]">
-                        <SelectValue placeholder="Select a period type" />
+                        <SelectValue placeholder="Select a loan type" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="MONTHLY">
-                        {mapTermTypeLabel["MONTHLY"]}
-                      </SelectItem>
-                      <SelectItem value="YEARLY">
-                        {mapTermTypeLabel["YEARLY"]}
-                      </SelectItem>
+                      {loanTypeList.map((type) => (
+                        <SelectItem value={type} key={type}>
+                          {mapLoanTypeLabel[type]}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                   <FormMessage />

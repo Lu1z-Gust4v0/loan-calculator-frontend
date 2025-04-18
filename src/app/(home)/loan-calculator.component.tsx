@@ -5,7 +5,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { LoanCalculatorForm } from "./loan-calculator-form.component";
+import { LoanCalculatorForm } from "./loan-calculator.form";
 import { useState } from "react";
 import { Simulation } from "@/service/simulation/responses/post-calculate-loan-amortization.response";
 import AmortizationSchedule from "./amortization-schedule.component";
