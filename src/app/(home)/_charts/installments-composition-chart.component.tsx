@@ -64,12 +64,12 @@ export const InstallmentsCompositionChart: React.FC<
               dataKey="principalDeduction"
               fill="var(--chart-1)"
               stackId="a"
-              radius={[0, 0, 4, 4]}
+              radius={[0, 0, 2, 2]}
             />
             <Bar
               dataKey="interestAmount"
               fill="var(--chart-2)"
-              radius={[4, 4, 0, 0]}
+              radius={[2, 2, 0, 0]}
               stackId="a"
             />
           </BarChart>

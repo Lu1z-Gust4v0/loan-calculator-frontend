@@ -24,16 +24,16 @@ type PaidAmountChartProps = {
 };
 
 const chartConfig = {
-  paymentAmount: {
-    label: "Total Paid Amount",
+  principalBalance: {
+    label: "Principal Balance",
     color: "var(--chart-1)",
   },
-  principalDeduction: {
-    label: "Principal Deduction",
+  paymentAmount: {
+    label: "Total Paid",
     color: "var(--chart-2)",
   },
   interestAmount: {
-    label: "Interest Amount",
+    label: "Interest Paid",
     color: "var(--chart-3)",
   },
 } satisfies ChartConfig;
@@ -51,10 +51,7 @@ const PaidAmountChart: React.FC<PaidAmountChartProps> = ({ simulation }) => {
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig} className="max-h-[300px] w-full">
-          <AreaChart
-            accessibilityLayer
-            data={formatInstallments(simulation.installments)}
-          >
+          <AreaChart accessibilityLayer data={formatInstallments(simulation)}>
             <CartesianGrid vertical={false} />
             <XAxis
               dataKey="index"
@@ -72,7 +69,7 @@ const PaidAmountChart: React.FC<PaidAmountChartProps> = ({ simulation }) => {
             />
             <ChartLegend content={<ChartLegendContent />} />
             <Area
-              dataKey="paymentAmount"
+              dataKey="principalBalance"
               type="natural"
               fill="var(--chart-1)"
               stroke="var(--chart-1)"
@@ -80,7 +77,7 @@ const PaidAmountChart: React.FC<PaidAmountChartProps> = ({ simulation }) => {
               stackId="a"
             />
             <Area
-              dataKey="principalDeduction"
+              dataKey="paymentAmount"
               type="natural"
               fill="var(--chart-2)"
               stroke="var(--chart-2)"

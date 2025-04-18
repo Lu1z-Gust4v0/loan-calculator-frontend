@@ -54,7 +54,7 @@ const AmortizationSchedule: React.FC<AmortizationScheduleProps> = ({
                 {formatMoney(installment.principalDeduction)}
               </TableCell>
               <TableCell className="text-right">
-                {formatMoney(installment.principalBalance)}
+                {formatMoney(Math.abs(installment.principalBalance))}
               </TableCell>
             </TableRow>
           ))}
