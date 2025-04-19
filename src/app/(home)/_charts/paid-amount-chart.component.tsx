@@ -16,7 +16,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { formatInstallments } from "./chart.helper";
+import { formatInstallments, paidAmountChartFormatter } from "./chart.helper";
 import { breakPoints, useWindowSize } from "@/hooks/use-window-size";
 
 type PaidAmountChartProps = {
@@ -65,7 +65,13 @@ const PaidAmountChart: React.FC<PaidAmountChartProps> = ({ simulation }) => {
             )}
             <ChartTooltip
               cursor={false}
-              content={<ChartTooltipContent indicator="dot" hideLabel={true} />}
+              content={
+                <ChartTooltipContent
+                  indicator="dot"
+                  hideLabel={true}
+                  formatter={paidAmountChartFormatter(chartConfig)}
+                />
+              }
             />
             <ChartLegend content={<ChartLegendContent />} />
             <Area
