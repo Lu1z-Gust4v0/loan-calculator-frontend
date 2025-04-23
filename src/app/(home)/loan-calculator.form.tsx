@@ -130,7 +130,7 @@ export function LoanCalculatorForm({
                     defaultValue={field.value}
                   >
                     <FormControl>
-                      <SelectTrigger className="w-[180px]">
+                      <SelectTrigger className="w-[200px]">
                         <SelectValue placeholder="Select a loan type" />
                       </SelectTrigger>
                     </FormControl>
